@@ -25,6 +25,14 @@ def isolated_home(tmp_path, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def isolated_feature_credentials(monkeypatch):
+    """Hide the developer's real API keys, which Config.get() reads from the environment."""
+    for keys in Config.FEATURE_REQUIREMENTS.values():
+        for key in keys:
+            monkeypatch.delenv(key.upper(), raising=False)
+
+
+@pytest.fixture(autouse=True)
 def isolated_xueqiu_cookie_jar(monkeypatch):
     """Prevent the module-level Xueqiu session from leaking between tests."""
     from agent_reach.channels import xueqiu
